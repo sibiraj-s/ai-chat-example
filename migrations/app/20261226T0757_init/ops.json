@@ -1,0 +1,94 @@
+[
+  {
+    "id": "table.chats",
+    "label": "Create table chats",
+    "summary": "Creates table chats with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "chats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"chats\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": ["table", "chats"],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"chats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"chats\"",
+        "sql": "CREATE TABLE \"chats\" (\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"chats\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": ["table", "chats"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"chats\""
+        }
+      },
+      {
+        "description": "verify table \"chats\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('chats')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('chats') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('id', 'text', 1, 1), ('updatedAt', 'text', 1, 0))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.messages",
+    "label": "Create table messages",
+    "summary": "Creates table messages with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"messages\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": ["table", "messages"],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"messages\"",
+        "sql": "CREATE TABLE \"messages\" (\n  \"chatId\" TEXT NOT NULL,\n  \"content\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" TEXT NOT NULL,\n  \"role\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"chatId\") REFERENCES \"chats\" (\"id\") ON DELETE CASCADE ON UPDATE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"messages\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": ["table", "messages"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"messages\""
+        }
+      },
+      {
+        "description": "verify table \"messages\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('messages')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('messages') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('chatId', 'text', 1, 0), ('content', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('id', 'text', 1, 1), ('role', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  }
+]

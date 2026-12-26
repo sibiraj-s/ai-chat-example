@@ -5,7 +5,7 @@ dbd:
 	docker compose down
 
 migrate:
-	npm run migrate:dev
+	npm run db:migrate
 
 studio:
 	npm run studio

@@ -1,0 +1,34 @@
+// use prisma-8
+capabilities {
+  +sqlite3_39
+  +sqliteDriver
+}
+
+model Chat {
+  id        String             @id @onCreate(cuid(2))
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  messages  Message[]
+
+  @@map("chats")
+}
+
+enum Role {
+  user
+  assistant
+  tool
+}
+
+model Message {
+  id        String             @id @onCreate(cuid(2))
+  role      Role
+  content   String
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  chat      Chat               @relation(fields: [chatId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  chatId    String
+
+  @@map("messages")
+}

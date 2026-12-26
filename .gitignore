@@ -362,5 +362,4 @@ $RECYCLE.BIN/
 .state.json
 
 # others
-prisma/generated/
 *.db

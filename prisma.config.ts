@@ -1,8 +1,12 @@
 import 'dotenv/config';
-import { defineConfig, env } from 'prisma/config';
+import { definePrismaConfig } from 'prisma/config';
+import { defineConfig } from '@prisma/orm-sqlite/config';
 
-export default defineConfig({
-  datasource: {
-    url: env('DATABASE_URL'),
-  },
+export default definePrismaConfig({
+  orm: defineConfig({
+    contract: './prisma/contract.prisma',
+    db: {
+      connection: process.env.DATABASE_URL || 'file:./dev.db',
+    },
+  }),
 });
